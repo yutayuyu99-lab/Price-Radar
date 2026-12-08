@@ -1,43 +1,40 @@
 # RÊVORYX
 
-Comparateur et moteur de découverte de produits, avec résultats du Web mondial et contrôles de signaux de risque.
+Comparateur de prix utilisant uniquement des services publics sans abonnement ni clé API payante.
 
-## Ce qui est réellement connecté dans le code
+## Architecture sans dépense obligatoire
 
-- `/api/products` : recherche d'offres dans le catalogue Clickwise, selon les marchés et programmes auxquels le compte a accès.
-- `/api/web-search` : recherche de pages dans l'index Web mondial Brave Search (pays `ALL`).
-- `/api/site-check` : contrôle RDAP de l'enregistrement du domaine et recherche de correspondances de menaces via Google Web Risk si sa clé est configurée.
-- L'interface sépare les offres de produits des simples pages Web.
-- Les résultats absents ne sont jamais remplacés par des prix inventés.
+- `/api/products` : recherche d'offres dans l'API publique Pricelists.org, sans authentification. La recherche demande des offres livrables en France et converties en EUR.
+- `/api/site-check` : vérification des domaines avec l'API publique PhishDestroy et les données de registre RDAP.
+- `index.html` : interface sans catalogue de démonstration ; aucun prix fictif n'est présenté comme une offre réelle.
+- Favoris conservés localement dans le navigateur.
 
-## Variables Vercel requises
+## Services et conditions
 
-Configurer les clés exclusivement dans les variables d'environnement du projet Vercel, jamais dans le navigateur ou dans GitHub :
+### Pricelists.org
+API publique de recherche sans clé sur son catalogue de produits et d'offres marchandes. La documentation indique des résultats internationaux, une limite de 30 recherches par minute pour l'API Agent Search, et un catalogue dont la couverture dépend des données disponibles. Les offres et prix doivent être confirmés chez le vendeur.
 
-| Variable | Utilisation | Nécessaire pour |
-| --- | --- | --- |
-| `BRAVE_SEARCH_API_KEY` | Recherche Web mondiale | Résultats de pages Web |
-| `CLICKWISE_API_KEY` | Catalogue d'offres marchandes | Prix et vendeurs référencés |
-| `GOOGLE_WEBRISK_API_KEY` | Détection de correspondances de menaces | Contrôle de sécurité renforcé |
+Documentation : https://pricelists.org/en/agent-docs
 
-Après ajout ou modification des variables, redéployer l'environnement Production.
+### PhishDestroy
+API publique de renseignement sur les domaines et menaces, sans clé ni inscription. Les réponses sans correspondance ne constituent pas une certification de sécurité. Respecter les réponses 429 et les limites anti-abus.
 
-## Limites importantes
+Documentation : https://api.destroy.tools/
 
-- Aucun moteur ne recherche littéralement chaque site Internet. Brave interroge son propre index mondial ; des pages non indexées, privées, bloquées ou non accessibles peuvent manquer.
-- Le catalogue Clickwise ne contient que les offres issues des programmes et marchés autorisés pour le compte. Il ne représente pas tous les marchands du monde.
-- Le catalogue de produits est actuellement interrogé sur le marché français (`FR`). La recherche Web est mondiale (`ALL`). Les résultats Web ne sont pas automatiquement des offres marchandes ni des prix vérifiés.
-- La disponibilité d'un produit, le prix final, les frais de livraison, les taxes et les règles locales doivent être confirmés chez le vendeur.
-- Le contrôle de domaine n'est pas une certification de fiabilité. L'absence de correspondance dans une base de menaces ne prouve pas qu'un vendeur est honnête. Les avis, l'identité légale, les paiements, les retours et la livraison demandent d'autres vérifications.
-- Google Safe Browsing est réservé aux usages non commerciaux ; l'intégration prévue pour un service commercial utilise Google Web Risk.
-- Les API tierces ont leurs propres quotas, conditions et coûts. Les clés doivent être gérées par le propriétaire du projet avec un adulte responsable si nécessaire.
+### RDAP
+Registres publics pour consulter les informations d'enregistrement des domaines. Une date d'enregistrement ne permet pas à elle seule de juger la fiabilité d'un vendeur.
 
-## Sources techniques
+Documentation : https://www.icann.org/rdap
 
-- Brave Search API : https://api-dashboard.search.brave.com/documentation/services/web-search
-- Clickwise Publisher API : https://partners.clickwise.net/developers/
-- Google Web Risk : https://cloud.google.com/web-risk/docs
-- RDAP : https://www.icann.org/rdap
+## Limites honnêtes
+
+- Aucun service gratuit ne permet de rechercher littéralement tous les sites Internet du monde.
+- Pricelists.org est un catalogue de prix, pas un moteur de recherche général du Web. Il ne couvre que les produits, marchands et pays présents dans sa base.
+- Les offres peuvent être absentes, incomplètes ou anciennes. Le prix final, les frais, les taxes, la livraison et la disponibilité doivent être vérifiés au moment de l'achat.
+- PhishDestroy répertorie des menaces connues et peut manquer des domaines récents ou inconnus. « Aucune menace connue » ne signifie pas « site sûr ».
+- Les favoris sont stockés sur l'appareil et ne sont pas synchronisés.
+- Les appels aux services externes restent soumis à leur disponibilité, leurs conditions d'utilisation et leurs limites anti-abus.
+- L'hébergement du projet reste soumis aux quotas et conditions du plan Vercel utilisé. Cette version ne nécessite aucune clé API payante ni abonnement fournisseur.
 
 ## Publication
 
