@@ -44,15 +44,15 @@
 <input id="query" type="search" placeholder="Rechercher un produit ou une référence…" minlength="2" autocomplete="off" aria-label="Produit à rechercher">
 <button class="btn btn-primary" id="searchButton" type="submit">Rechercher</button>
 </form>
-<div class="micro">Une recherche peut interroger le catalogue marchand et un index Web mondial. Les sources doivent être connectées côté serveur.</div>
+<div class="micro">Recherche de prix mondiale via une API publique, sans compte ni clé payante. Pays de livraison : France.</div>
 </section>
 <section id="catalogue">
-<div class="section-head"><div><h2>Explorer les produits</h2><p id="resultCaption" aria-live="polite">Une sélection d'exemples pour découvrir l'interface.</p></div><div class="kicker">RÊVORYX / 01</div></div>
+<div class="section-head"><div><h2>Explorer les produits</h2><p id="resultCaption" aria-live="polite">Lancez une recherche pour afficher les offres disponibles.</p></div><div class="kicker">RÊVORYX / 01</div></div>
 <div class="tools"><div class="filters" id="filters">
-<button class="filter active" type="button" data-cat="Tous">Tout</button><button class="filter" type="button" data-cat="Tech">Tech</button><button class="filter" type="button" data-cat="Audio">Audio</button><button class="filter" type="button" data-cat="Gaming">Gaming</button><button class="filter" type="button" data-cat="Maison">Maison</button><button class="filter" type="button" data-cat="Favoris">Favoris</button>
+<button class="filter active" type="button" data-cat="Tous">Tout</button><button class="filter" type="button" data-cat="Favoris">Favoris</button>
 </div><select class="sort" id="sort" aria-label="Trier les produits"><option value="recommended">Tri : recommandé</option><option value="price">Prix croissant</option><option value="name">Nom A–Z</option></select></div>
-<div id="status" class="notice" role="status">Mode découverte : les prix visibles ci-dessous sont fictifs et servent uniquement à présenter le fonctionnement.</div>
-<div class="grid" id="products"></div><div class="section-head" style="margin-top:34px"><div><h2>Recherche sur le Web mondial</h2><p>Pages indexées, boutiques et informations publiques — ce ne sont pas toutes des offres vérifiées.</p></div><div class="kicker">RÊVORYX / 02</div></div><div id="webResults" class="web-list"><div class="empty">Lancez une recherche pour explorer le Web.</div></div>
+<div id="status" class="notice" role="status">RÊVORYX utilise un catalogue public sans clé payante. Les résultats dépendent des offres disponibles et du pays de livraison.</div>
+<div class="grid" id="products"></div>
 </section>
 <section class="workspace" id="favoris">
 <div class="panel"><h3>Mes favoris</h3><div class="panel-sub">Vos produits enregistrés sur cet appareil.</div><div id="watchlist"></div></div>
@@ -64,83 +64,64 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-const demo=[
-{id:"demo-1",name:"Galaxy S24 · 256 Go",brand:"Samsung",category:"Tech",price:699,initials:"S24"},
-{id:"demo-2",name:"AirPods Pro · 2e génération",brand:"Apple",category:"Audio",price:219,initials:"AP"},
-{id:"demo-3",name:"Switch OLED · Blanc",brand:"Nintendo",category:"Gaming",price:289,initials:"SW"},
-{id:"demo-4",name:"WH-1000XM5",brand:"Sony",category:"Audio",price:279,initials:"XM"},
-{id:"demo-5",name:"Aspirateur V15 Detect",brand:"Dyson",category:"Maison",price:499,initials:"V15"},
-{id:"demo-6",name:"IdeaPad Slim 5",brand:"Lenovo",category:"Tech",price:649,initials:"IP"}
-];
 const STORE="revoryx.local.v3";
 const el=function(id){return document.getElementById(id)};
 const money=function(n){return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(Number(n)||0)};
 function readStore(){try{const value=JSON.parse(localStorage.getItem(STORE)||"{}");return{favorites:Array.isArray(value.favorites)?value.favorites:[],savedProducts:value.savedProducts&&typeof value.savedProducts==="object"?value.savedProducts:{}}}catch{return{favorites:[],savedProducts:{}}}}
-let db=readStore(),products=demo.map(function(p){return Object.assign({},p,{demo:true})}),category="Tous",isDemo=true,loading=false;
+let db=readStore(),products=[],category="Tous",loading=false;
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(db))}catch{toast("Stockage local indisponible sur cet appareil")}}
 function toast(message){el("toast").textContent=message;el("toast").classList.add("show");window.setTimeout(function(){el("toast").classList.remove("show")},2200)}
 function safeImage(value){try{const url=new URL(String(value));return url.protocol==="https:"?url.href:""}catch{return""}}
 function safeLink(value){try{const url=new URL(String(value));return url.protocol==="https:"?url.href:""}catch{return""}}
 function filteredProducts(){let list=products.slice();if(category==="Favoris")list=list.filter(function(p){return db.favorites.includes(String(p.id))});else if(category!=="Tous")list=list.filter(function(p){return p.category===category});const sort=el("sort").value;if(sort==="price")list.sort(function(a,b){return a.price-b.price});if(sort==="name")list.sort(function(a,b){return a.name.localeCompare(b.name,"fr")});return list}
 function make(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=String(text);return node}
-function renderCard(p){const article=make("article","product");const image=make("div","product-image");const imgUrl=safeImage(p.image);if(imgUrl){const img=make("img");img.src=imgUrl;img.alt=p.name;img.loading="lazy";image.appendChild(img)}else image.appendChild(make("span","product-placeholder",p.initials||"RX"));image.appendChild(make("span","product-label",p.demo?"EXEMPLE":"OFFRE CONNECTÉE"));const fav=make("button","favorite",db.favorites.includes(String(p.id))?"♥":"♡");fav.type="button";fav.dataset.action="favorite";fav.dataset.id=String(p.id);fav.setAttribute("aria-label",db.favorites.includes(String(p.id))?"Retirer des favoris":"Ajouter aux favoris");fav.setAttribute("aria-pressed",db.favorites.includes(String(p.id))?"true":"false");image.appendChild(fav);article.appendChild(image);const info=make("div","product-info");info.appendChild(make("div","product-brand",(p.brand||"Produit")+" · "+(p.category||"Divers")));info.appendChild(make("h3","",p.name));const priceLine=make("div","price-line");priceLine.appendChild(make("span","price",money(p.price)));info.appendChild(priceLine);info.appendChild(make("div","merchant",p.merchant||(p.demo?"Donnée de démonstration":"Marchand partenaire")));const bottom=make("div","product-bottom");bottom.appendChild(make("span","source",p.demo?"Prix fictif":"Source connectée"));const details=make("button","text-link","Détails ↗");details.type="button";details.dataset.action="details";details.dataset.id=String(p.id);bottom.appendChild(details);info.appendChild(bottom);article.appendChild(info);return article}
+function renderCard(p){const article=make("article","product");const image=make("div","product-image");const imgUrl=safeImage(p.image);if(imgUrl){const img=make("img");img.src=imgUrl;img.alt=p.name;img.loading="lazy";image.appendChild(img)}else image.appendChild(make("span","product-placeholder",p.initials||"RX"));image.appendChild(make("span","product-label","OFFRE MARCHANDE"));const fav=make("button","favorite",db.favorites.includes(String(p.id))?"♥":"♡");fav.type="button";fav.dataset.action="favorite";fav.dataset.id=String(p.id);fav.setAttribute("aria-label",db.favorites.includes(String(p.id))?"Retirer des favoris":"Ajouter aux favoris");fav.setAttribute("aria-pressed",db.favorites.includes(String(p.id))?"true":"false");image.appendChild(fav);article.appendChild(image);const info=make("div","product-info");info.appendChild(make("div","product-brand",(p.brand||"Produit")+" · "+(p.category||"Divers")));info.appendChild(make("h3","",p.name));const priceLine=make("div","price-line");priceLine.appendChild(make("span","price",money(p.price)));info.appendChild(priceLine);info.appendChild(make("div","merchant",p.merchant||("Marchand référencé")));const bottom=make("div","product-bottom");bottom.appendChild(make("span","source","Catalogue public"));const details=make("button","text-link","Détails ↗");details.type="button";details.dataset.action="details";details.dataset.id=String(p.id);bottom.appendChild(details);info.appendChild(bottom);article.appendChild(info);return article}
 function render(){const list=filteredProducts(),grid=el("products");grid.replaceChildren();el("resultCaption").textContent=list.length+" produit(s)";if(!list.length){grid.appendChild(make("div","empty",category==="Favoris"?"Vous n'avez pas encore de favori dans cette sélection.":"Aucun produit trouvé. Essayez une autre recherche ou un autre filtre."));return}list.forEach(function(p){grid.appendChild(renderCard(p))})}
-function renderWatch(){const box=el("watchlist");box.replaceChildren();const saved=db.favorites.map(function(id){return db.savedProducts[id]}).filter(Boolean);if(!saved.length){box.appendChild(make("div","empty-small","Aucun favori pour le moment. Utilisez le cœur d'une fiche produit pour l'enregistrer."));return}saved.forEach(function(p){const row=make("div","saved-row"),thumb=make("div","saved-thumb",p.initials||"RX"),copy=make("div","saved-copy");copy.appendChild(make("b","",p.name));copy.appendChild(make("small","",p.demo?"Prix d'exemple":"Produit enregistré"));row.appendChild(thumb);row.appendChild(copy);row.appendChild(make("span","saved-price",money(p.price)));const remove=make("button","text-link","Retirer");remove.type="button";remove.dataset.action="favorite";remove.dataset.id=String(p.id);row.appendChild(remove);box.appendChild(row)})}
+function renderWatch(){const box=el("watchlist");box.replaceChildren();const saved=db.favorites.map(function(id){return db.savedProducts[id]}).filter(Boolean);if(!saved.length){box.appendChild(make("div","empty-small","Aucun favori pour le moment. Utilisez le cœur d'une fiche produit pour l'enregistrer."));return}saved.forEach(function(p){const row=make("div","saved-row"),thumb=make("div","saved-thumb",p.initials||"RX"),copy=make("div","saved-copy");copy.appendChild(make("b","",p.name));copy.appendChild(make("small","","Produit enregistré"));row.appendChild(thumb);row.appendChild(copy);row.appendChild(make("span","saved-price",money(p.price)));const remove=make("button","text-link","Retirer");remove.type="button";remove.dataset.action="favorite";remove.dataset.id=String(p.id);row.appendChild(remove);box.appendChild(row)})}
 function toggleFavorite(id){const p=products.find(function(item){return String(item.id)===id})||db.savedProducts[id];if(!p)return;if(db.favorites.includes(id)){db.favorites=db.favorites.filter(function(x){return x!==id});delete db.savedProducts[id]}else{db.favorites.push(id);db.savedProducts[id]={id:String(p.id),name:p.name,brand:p.brand,category:p.category,price:p.price,initials:p.initials||"RX",demo:!!p.demo}}persist();render();renderWatch();toast(db.favorites.includes(id)?"Ajouté aux favoris":"Retiré des favoris")}
-function showDetails(id){const p=products.find(function(item){return String(item.id)===id})||db.savedProducts[id];if(!p)return;el("detailTitle").textContent=p.name;const box=el("detailContent");box.replaceChildren();box.appendChild(make("div","detail-price",money(p.price)));box.appendChild(make("p","muted",p.demo?"Prix fictif de démonstration : il ne s'agit pas d'une offre marchande réelle.":"Prix issu du catalogue connecté. Vérifiez le montant final chez le marchand."));if(p.merchant){const row=make("div","offer-row");row.appendChild(make("span","","Marchand"));row.appendChild(make("b","",p.merchant));box.appendChild(row)}if(p.updated_at){const row=make("div","offer-row");row.appendChild(make("span","","Mise à jour"));row.appendChild(make("b","",p.updated_at));box.appendChild(row)}const link=safeLink(p.url);if(link){const row=make("div","offer-row");row.appendChild(make("span","","Offre"));const a=make("a","text-link","Voir chez le marchand ↗");a.href=link;a.target="_blank";a.rel="nofollow sponsored noopener noreferrer";row.appendChild(a);box.appendChild(row)}const button=make("button","btn btn-primary",db.favorites.includes(String(p.id))?"Retirer des favoris":"Ajouter aux favoris");button.type="button";button.dataset.action="favorite";button.dataset.id=String(p.id);box.appendChild(button);el("detailModal").classList.add("open")}
+function showDetails(id){const p=products.find(function(item){return String(item.id)===id})||db.savedProducts[id];if(!p)return;el("detailTitle").textContent=p.name;const box=el("detailContent");box.replaceChildren();box.appendChild(make("div","detail-price",money(p.price)));box.appendChild(make("p","muted",p.demo?"Prix fictif de démonstration : il ne s'agit pas d'une offre marchande réelle.":"Prix issu du catalogue connecté. Vérifiez le montant final chez le marchand."));if(p.merchant){const row=make("div","offer-row");row.appendChild(make("span","","Marchand"));row.appendChild(make("b","",p.merchant));box.appendChild(row)}if(p.updated_at){const row=make("div","offer-row");row.appendChild(make("span","","Mise à jour"));row.appendChild(make("b","",p.updated_at));box.appendChild(row)}const link=safeLink(p.url);if(link){const row=make("div","offer-row");row.appendChild(make("span","","Offre"));const a=make("a","text-link","Voir chez le marchand ↗");a.href=link;a.target="_blank";a.rel="nofollow sponsored noopener noreferrer";row.appendChild(a);box.appendChild(row)}if(safeLink(p.url)){const trust=make("button","btn","Vérifier le vendeur");trust.type="button";trust.dataset.action="check-site";trust.dataset.url=p.url;box.appendChild(trust)}const button=make("button","btn btn-primary",db.favorites.includes(String(p.id))?"Retirer des favoris":"Ajouter aux favoris");button.type="button";button.dataset.action="favorite";button.dataset.id=String(p.id);box.appendChild(button);el("detailModal").classList.add("open")}
 function setStatus(message,error){const box=el("status");box.textContent=message;box.classList.toggle("error",!!error)}
-function renderWebResults(results){
- const box=el("webResults");box.replaceChildren();
- if(!results.length){box.appendChild(make("div","empty","Aucune page Web trouvée ou source de recherche non disponible."));return}
- results.forEach(function(r){
-  const card=make("article","web-result");card.appendChild(make("div","web-domain",r.domain));
-  card.appendChild(make("h3","",r.title));card.appendChild(make("p","",r.description||"Aucune description disponible."));
-  const actions=make("div","web-actions");const link=make("a","text-link","Ouvrir le site ↗");
-  link.href=r.url;link.target="_blank";link.rel="noopener noreferrer";actions.appendChild(link);
-  const check=make("button","btn","Vérifier la fiabilité");check.type="button";check.dataset.checkUrl=r.url;actions.appendChild(check);
-  card.appendChild(actions);box.appendChild(card);
- });
-}
 async function checkSite(url,button){
  if(button){button.disabled=true;button.textContent="Vérification…"}
  try{
   const response=await fetch("/api/site-check?url="+encodeURIComponent(url),{headers:{Accept:"application/json"}});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Vérification indisponible.");
   el("detailTitle").textContent="Vérification de "+data.domain;const box=el("detailContent");box.replaceChildren();
-  const verdict=data.verdict==="danger"?"Menace répertoriée":data.verdict==="no_known_match"?"Aucune menace connue détectée":"Vérification incomplète";
-  box.appendChild(make("p",data.verdict==="danger"?"trust-danger":data.verdict==="incomplete"?"trust-unknown":"muted",verdict));
+  const verdict=data.verdict==="danger"?"Menace répertoriée":data.verdict==="caution"?"Signaux suspects détectés":data.verdict==="no_known_match"?"Aucune menace connue détectée — prudence":"Vérification incomplète";
+  box.appendChild(make("p",data.verdict==="danger"?"trust-danger":(data.verdict==="incomplete"||data.verdict==="caution")?"trust-unknown":"muted",verdict));
   data.checks.forEach(function(item){const row=make("div","trust-detail");row.appendChild(make("b","",item.name+" — "));row.appendChild(document.createTextNode(item.detail));box.appendChild(row)});
   box.appendChild(make("p","muted",data.disclaimer));el("detailModal").classList.add("open");
  }catch(error){toast(error.message)}
  finally{if(button){button.disabled=false;button.textContent="Vérifier la fiabilité"}}
 }
 async function searchProducts(query){
- if(loading)return;loading=true;el("searchButton").disabled=true;el("searchButton").textContent="Recherche…";
- el("resultCaption").textContent="Recherche en cours…";setStatus("Interrogation du catalogue marchand et du moteur Web mondial…",false);
- el("webResults").replaceChildren(make("div","empty","Recherche Web en cours…"));
+ if(loading)return;
+ loading=true;el("searchButton").disabled=true;el("searchButton").textContent="Recherche…";
+ el("resultCaption").textContent="Recherche en cours…";
+ setStatus("Recherche dans le catalogue public international…",false);
  try{
-  const tasks=await Promise.allSettled([
-   fetch("/api/products?q="+encodeURIComponent(query)+"&country=FR&limit=30",{headers:{Accept:"application/json"}}).then(async function(r){const d=await r.json();if(!r.ok)throw new Error(d.error||"Catalogue marchand indisponible.");return d}),
-   fetch("/api/web-search?q="+encodeURIComponent(query)+"&country=ALL&language=fr",{headers:{Accept:"application/json"}}).then(async function(r){const d=await r.json();if(!r.ok)throw new Error(d.error||"Recherche Web indisponible.");return d})
-  ]);
-  let messages=[];
-  if(tasks[0].status==="fulfilled"){
-   products=(tasks[0].value.products||[]).map(function(p,i){return{id:String(p.id||p.gtin||"offer-"+i),name:String(p.title||"Produit sans nom"),brand:String(p.brand||""),category:String(p.category||"Divers"),price:Number(p.price),image:p.image,merchant:p.merchant,url:p.url,updated_at:p.updated_at,demo:false}}).filter(function(p){return p.name&&Number.isFinite(p.price)&&p.price>=0});
-   messages.push("Catalogue marchand connecté");
-  }else{products=[];messages.push("Offres : "+tasks[0].reason.message)}
-  if(tasks[1].status==="fulfilled"){renderWebResults(tasks[1].value.results||[]);messages.push("Recherche Web mondiale connectée")}
-  else{renderWebResults([]);messages.push("Web : "+tasks[1].reason.message)}
-  category="Tous";document.querySelectorAll("[data-cat]").forEach(function(b){b.classList.toggle("active",b.dataset.cat==="Tous")});
-  setStatus(messages.join(" · "),tasks[0].status!=="fulfilled"&&tasks[1].status!=="fulfilled");
- }finally{loading=false;el("searchButton").disabled=false;el("searchButton").textContent="Rechercher";render();renderWatch()}
+  const response=await fetch("/api/products?q="+encodeURIComponent(query)+"&country=FR&limit=30",{headers:{Accept:"application/json"}});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Catalogue momentanément indisponible.");
+  products=(data.products||[]).map(function(p){
+   return{id:String(p.id),name:String(p.name||"Produit sans nom"),brand:String(p.brand||""),category:String(p.category||"Divers"),price:Number(p.price),currency:p.currency||"EUR",image:p.image,merchant:p.merchant,url:p.url,updated_at:p.updated_at,credibility_score:p.credibility_score,rating_avg:p.rating_avg,rating_count:p.rating_count,availability:p.availability,merchant_country:p.merchant_country,historical_low:p.historical_low};
+  }).filter(function(p){return p.id&&p.name&&Number.isFinite(p.price)&&p.price>=0&&p.currency==="EUR"&&safeLink(p.url)});
+  category="Tous";
+  document.querySelectorAll("[data-cat]").forEach(function(b){b.classList.toggle("active",b.dataset.cat==="Tous")});
+  setStatus(data.note||"Offres publiques reçues. Vérifiez le prix final chez le vendeur.",false);
+ }catch(error){
+  products=[];
+  setStatus(error.message+" Aucun prix fictif n'a été ajouté.",true);
+ }finally{
+  loading=false;el("searchButton").disabled=false;el("searchButton").textContent="Rechercher";render();renderWatch();
+ }
 }
-el("webResults").addEventListener("click",function(event){const button=event.target.closest("button[data-check-url]");if(button)checkSite(button.dataset.checkUrl,button)});
 el("searchForm").addEventListener("submit",function(event){event.preventDefault();const query=el("query").value.trim();if(query.length<2){toast("Saisissez au moins deux caractères");return}searchProducts(query)});
 el("filters").addEventListener("click",function(event){const button=event.target.closest("button[data-cat]");if(!button)return;category=button.dataset.cat;el("filters").querySelectorAll("button").forEach(function(item){item.classList.toggle("active",item===button)});render()});
 el("sort").addEventListener("change",render);
 el("products").addEventListener("click",function(event){const button=event.target.closest("button[data-action]");if(!button)return;if(button.dataset.action==="favorite")toggleFavorite(button.dataset.id);if(button.dataset.action==="details")showDetails(button.dataset.id)});
 el("watchlist").addEventListener("click",function(event){const button=event.target.closest("button[data-action='favorite']");if(button)toggleFavorite(button.dataset.id)});
-el("detailContent").addEventListener("click",function(event){const button=event.target.closest("button[data-action='favorite']");if(button){toggleFavorite(button.dataset.id);el("detailModal").classList.remove("open")}});
+el("detailContent").addEventListener("click",function(event){const button=event.target.closest("button[data-action]");if(!button)return;if(button.dataset.action==="favorite"){toggleFavorite(button.dataset.id);el("detailModal").classList.remove("open")}if(button.dataset.action==="check-site")checkSite(button.dataset.url,button)});
 function closeDetails(){el("detailModal").classList.remove("open")}
 el("closeDetail").addEventListener("click",closeDetails);el("detailModal").addEventListener("click",function(event){if(event.target===el("detailModal"))closeDetails()});document.addEventListener("keydown",function(event){if(event.key==="Escape")closeDetails()});
 render();renderWatch();
