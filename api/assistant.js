@@ -19,13 +19,13 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
         instructions: 'Tu es Radar AI, assistant de comparaison de prix. Réponds en français, clairement et sans pression commerciale. Ne prétends jamais connaître un prix en direct sans source et date explicites. Distingue données de démonstration et offres réelles. Ne garantis jamais une baisse future. Conseille de vérifier livraison, disponibilité, vendeur et prix final.',
-        input: `Question : ${question}\\nProduits suivis (données du navigateur, non vérifiées indépendamment) : ${JSON.stringify(products)}`
+        input: `Question : ${question}\nProduits suivis (données du navigateur, non vérifiées indépendamment) : ${JSON.stringify(products)}`
       }),
       signal: AbortSignal.timeout(20000)
     });
     const data = await response.json();
     if (!response.ok) return res.status(502).json({ error: 'Le service IA ne répond pas pour le moment.' });
-    const answer = data.output?.flatMap(item => item.content || []).filter(c => c.type === 'output_text').map(c => c.text).join('\\n').trim();
+    const answer = data.output?.flatMap(item => item.content || []).filter(c => c.type === 'output_text').map(c => c.text).join('\n').trim();
     if (!answer) return res.status(502).json({ error: 'Réponse IA vide.' });
     return res.status(200).json({ answer });
   } catch {
