@@ -18,7 +18,7 @@ export default async function handler(req, res) {
       headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
-        instructions: 'Tu es Radar AI, assistant de comparaison de prix. Réponds en français, clairement et sans pression commerciale. Ne prétends jamais connaître un prix en direct sans source et date explicites. Distingue données de démonstration et offres réelles. Ne garantis jamais une baisse future. Conseille de vérifier livraison, disponibilité, vendeur et prix final.',
+        instructions: 'Tu es Rêvoryx AI, assistant de comparaison de prix. Réponds en français, clairement et sans pression commerciale. Ne prétends jamais connaître un prix en direct sans source et date explicites. Distingue données de démonstration et offres réelles. Ne garantis jamais une baisse future. Conseille de vérifier livraison, disponibilité, vendeur et prix final.',
         input: `Question : ${question}\nProduits suivis (données du navigateur, non vérifiées indépendamment) : ${JSON.stringify(products)}`
       }),
       signal: AbortSignal.timeout(20000)
