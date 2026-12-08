@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-<defs><linearGradient id="dream" x1="14" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#6A8CFF"/><stop offset=".52" stop-color="#58E0E2"/><stop offset="1" stop-color="#FFC47A"/></linearGradient><radialGradient id="night"><stop stop-color="#1D4563"/><stop offset="1" stop-color="#08111F"/></radialGradient></defs>
-<circle cx="64" cy="64" r="59" fill="url(#night)" stroke="#315B78" stroke-width="2"/>
-<circle cx="64" cy="64" r="43" stroke="url(#dream)" stroke-opacity=".48" stroke-width="1.5"/>
-<path d="M64 17 73 49 105 40 79 61 98 88 67 76 48 108 51 74 20 64 53 55Z" fill="url(#dream)" fill-opacity=".12" stroke="url(#dream)" stroke-width="2" stroke-linejoin="round"/>
-<path d="M64 29 70 56 96 64 70 71 64 99 57 71 31 64 57 56Z" fill="url(#dream)" stroke="#B8F4F4" stroke-width="1.5" stroke-linejoin="round"/>
-<circle cx="64" cy="64" r="7" fill="#08111F" stroke="#FFF0C9" stroke-width="2"/>
-<path d="M91 22 94 31 103 34 94 37 91 46 88 37 79 34 88 31Z" fill="#FFC47A"/>
-<circle cx="28" cy="91" r="3" fill="#58E0E2"/><circle cx="100" cy="94" r="2" fill="#6A8CFF"/>
+<defs><linearGradient id="metal" x1="20" y1="12" x2="105" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#F2F4F1"/><stop offset=".38" stop-color="#AAB6B5"/><stop offset=".7" stop-color="#53646B"/><stop offset="1" stop-color="#D6DCD6"/></linearGradient><linearGradient id="edge" x1="30" y1="20" x2="98" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#7B9BA0"/><stop offset="1" stop-color="#344F59"/></linearGradient></defs>
+<circle cx="64" cy="64" r="57" fill="#17232B" stroke="#43535A" stroke-width="2"/>
+<circle cx="64" cy="64" r="46" stroke="#829294" stroke-opacity=".42" stroke-width="1.5"/>
+<path d="M64 16 75 52 112 64 75 76 64 112 53 76 16 64 53 52Z" fill="#0F171D" stroke="url(#edge)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64 25 72 56 103 64 72 72 64 103 56 72 25 64 56 56Z" fill="url(#metal)" stroke="#E8ECE7" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M64 25 64 64 25 64 56 56Z" fill="#F5F6F1" fill-opacity=".72"/>
+<path d="M64 64 103 64 72 72 64 103Z" fill="#3E5962" fill-opacity=".68"/>
+<circle cx="64" cy="64" r="5" fill="#17232B" stroke="#DDE4DE" stroke-width="1.5"/>
 </svg>
