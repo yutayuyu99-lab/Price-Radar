@@ -81,8 +81,6 @@ export default async function handler(req, res) {
       destination_country: country,
       products,
       count: products.length,
-      source_result_groups: Object.keys(rankings),
-      source_offer_counts: Object.fromEntries(Object.entries(rankings).map(([key, value]) => [key, Array.isArray(value?.offers) ? value.offers.length : 0])),
       note: 'Offres issues du catalogue public. Le nombre de vendeurs et de pays dépend de la couverture réelle de la base.'
     });
   } catch (error) {
