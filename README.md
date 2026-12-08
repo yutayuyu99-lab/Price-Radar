@@ -1,34 +1,39 @@
 # RÊVORYX
 
-Comparateur de prix en français, avec une interface volontairement sobre : recherche, filtres, fiches produits, favoris et seuils d'alerte locaux.
+Comparateur de prix en français : recherche, filtres, fiches produits et favoris enregistrés localement.
 
-## Démonstration
+## Fonctionnement
 
-Le site fonctionne sans compte en mode local. Les produits et prix de démonstration sont fictifs et clairement signalés. Les favoris et seuils d'alerte sont enregistrés dans le navigateur.
+- Sans clé de catalogue, la page présente quelques produits fictifs clairement marqués « EXEMPLE ».
+- Après une recherche, seuls les résultats de la source connectée sont affichés.
+- Si la source ne répond pas ou ne trouve rien, les exemples sont masqués : aucun prix fictif n'est présenté comme une offre réelle.
+- Les favoris sont enregistrés dans le navigateur utilisé. Ils ne sont pas synchronisés entre appareils.
+- Les alertes automatiques et les comptes utilisateurs ne sont pas activés dans cette version.
+
+## Catalogue de prix réel
+
+L'API serveur `api/products.js` utilise le connecteur Clickwise.
+
+Pour activer les recherches réelles :
+1. Disposer d'un compte éditeur Clickwise et d'un accès autorisé à son catalogue.
+2. Ajouter la variable d'environnement `CLICKWISE_API_KEY` dans les paramètres du projet Vercel.
+3. Activer cette variable pour l'environnement Production, puis redéployer.
+
+La clé reste côté serveur et ne doit jamais être ajoutée au code HTML ou au navigateur. Les produits retournés dépendent des programmes marchands accessibles au compte.
 
 ## Publication
 
-Le projet est servi par Vercel. Les fonctions API sont dans `api/`.
+Le projet est publié sur Vercel depuis le dépôt GitHub `yutayuyu99-lab/Price-Radar`, branche `main`.
 
-## Catalogue de prix
+## Limites connues
 
-Le connecteur Clickwise est déjà prévu dans `api/products.js`. Pour l'activer, un compte éditeur et une clé API autorisée sont nécessaires. Ajouter `CLICKWISE_API_KEY` dans les variables d'environnement Vercel. La clé reste côté serveur. Les résultats dépendent des programmes marchands auxquels le compte a accès.
+- Sans `CLICKWISE_API_KEY`, le catalogue réel répond qu'il n'est pas configuré.
+- Les favoris restent sur l'appareil et dans le navigateur où ils ont été ajoutés.
+- Les alertes de baisse de prix avec notifications et les comptes synchronisés nécessitent une infrastructure supplémentaire ; ils ne sont pas présentés comme actifs.
+- Les prix d'exemple servent uniquement à tester l'interface et ne sont pas des offres réelles.
 
-Une autre source possible est Awin : ses flux produits peuvent contenir noms, prix, disponibilité, images et liens marchands. L'accès dépend d'un compte éditeur et des programmes acceptés. Ne jamais exposer une clé API dans le navigateur.
+## Sécurité et qualité
 
-## Connexion
-
-L'interface propose e-mail (lien magique) et Google via Supabase. Il faut créer un projet Supabase, activer les fournisseurs nécessaires, définir l'URL du site et ajouter les URL de redirection autorisées. Les informations publiques URL + clé anon/publishable sont saisies dans Configuration. Les secrets OAuth restent dans Supabase.
-
-Variables Vercel nécessaires côté serveur pour les futures fonctions protégées : `SUPABASE_URL`, `SUPABASE_ANON_KEY`. Ne jamais stocker de clé secrète dans le code ou le navigateur.
-
-## Limites actuelles
-
-- Sans `CLICKWISE_API_KEY`, la recherche affiche le catalogue d'exemple.
-- Les favoris et alertes sont locaux au navigateur, sans synchronisation ni notifications distantes.
-- La connexion ne fonctionnera qu'après configuration Supabase et des fournisseurs OAuth/e-mail.
-- Les prix d'exemple ne sont ni des offres réelles ni un historique de marché.
-
-## Design
-
-Les listes gardent les informations essentielles visibles, avec des filtres simples, des libellés de source et des fiches faciles à parcourir sur mobile.
+- Les liens marchands et les images externes sont limités aux URL HTTPS.
+- Les données affichées depuis le catalogue sont construites avec des éléments DOM et du texte, sans injecter les noms de produits comme HTML.
+- L'API valide la requête, le pays, le format de la réponse, la devise et les liens marchands, avec un délai maximal pour la source externe.
