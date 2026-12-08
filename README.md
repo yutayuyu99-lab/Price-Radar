@@ -12,7 +12,7 @@ Comparateur de prix utilisant uniquement des services publics sans abonnement ni
 ## Services et conditions
 
 ### Pricelists.org
-API publique de recherche sans clé sur son catalogue de produits et d'offres marchandes. La documentation indique des résultats internationaux, une limite de 30 recherches par minute pour l'API Agent Search, et un catalogue dont la couverture dépend des données disponibles. Les offres et prix doivent être confirmés chez le vendeur.
+API publique de recherche sans clé sur son catalogue de produits et d'offres marchandes. La documentation indique des résultats internationaux, une limite de 30 recherches par minute pour l'API Agent Search, et un catalogue dont la couverture dépend des données disponibles. Les offres et prix doivent être confirmés chez le vendeur. Lors des tests du 8 décembre 2026, plusieurs requêtes courantes ont renvoyé zéro offre : le branchement est actif, mais la couverture réelle reste à valider sur d'autres recherches.
 
 Documentation : https://pricelists.org/en/agent-docs
 
