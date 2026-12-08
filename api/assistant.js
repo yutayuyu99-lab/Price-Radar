@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée' });
-  const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token || !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return res.status(401).json({ error: 'Connexion requise.' });
   try {
     const auth = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, {
