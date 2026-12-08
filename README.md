@@ -1,4 +1,4 @@
-# PRICE RADAR
+# RÊVORYX
 
 Comparateur de prix et outil de surveillance en français. Interface web responsive, favoris et alertes locales, centre d'aide, mémoire locale, authentification OAuth Supabase et endpoints serveur optionnels pour les prix et l'assistant IA.
 
@@ -24,7 +24,7 @@ Dans Vercel, ajouter OPENAI_API_KEY, SUPABASE_URL et SUPABASE_ANON_KEY. OPENAI_M
 1. Créer un projet Supabase.
 2. Dans Authentication → Providers, activer Google et Apple et renseigner les identifiants OAuth demandés par chaque fournisseur.
 3. Configurer les URL de redirection autorisées pour le domaine de production.
-4. Dans Price Radar → Réglages, saisir l'URL Supabase et la clé publique anon.
+4. Dans Rêvoryx → Réglages, saisir l'URL Supabase et la clé publique anon.
 5. Ajouter SUPABASE_URL et SUPABASE_ANON_KEY aux variables Vercel pour sécuriser l'endpoint IA.
 
 La case de confirmation avant OAuth n'est pas un CAPTCHA ni une vérification d'identité. Ajouter un service anti-bot si nécessaire. Configurer des politiques RLS strictes avant de stocker des données utilisateur dans Supabase.
