@@ -4,7 +4,7 @@ Comparateur de prix utilisant uniquement des services publics sans abonnement ni
 
 ## Architecture sans dépense obligatoire
 
-- `/api/products` : recherche d'offres dans l'API publique Pricelists.org, sans authentification. La recherche demande des offres livrables en France et converties en EUR.
+- `/api/products` : recherche d'offres dans l'API publique Pricelists.org, sans authentification. La recherche interroge le catalogue international et demande des prix en EUR ; la livraison en France doit être confirmée chez le vendeur.
 - `/api/site-check` : vérification des domaines avec l'API publique PhishDestroy et les données de registre RDAP.
 - `index.html` : interface sans catalogue de démonstration ; aucun prix fictif n'est présenté comme une offre réelle.
 - Favoris conservés localement dans le navigateur.
