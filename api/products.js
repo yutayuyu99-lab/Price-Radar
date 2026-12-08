@@ -1,91 +1,94 @@
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Méthode non autorisée.' });
   }
-
   const q = String(req.query?.q || '').trim().slice(0, 200);
   const country = String(req.query?.country || 'FR').trim().toUpperCase();
   const limit = Math.min(30, Math.max(1, Number(req.query?.limit) || 20));
-  const offset = Math.max(0, Number(req.query?.offset) || 0);
-
-  if (q.length < 3) return res.status(400).json({ error: 'Saisissez au moins trois caractères.' });
+  if (q.length < 2) return res.status(400).json({ error: 'Saisissez au moins deux caractères.' });
   if (!/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: 'Code pays invalide.' });
-  if (!process.env.CLICKWISE_API_KEY) {
-    return res.status(503).json({
-      provider: 'clickwise',
-      configured: false,
-      error: 'Le catalogue marchand n’est pas connecté. Les offres réelles ne peuvent pas encore être affichées.',
-      products: []
-    });
-  }
 
   try {
-    const url = new URL('https://partners.clickwise.net/api/v1/publisher/products/');
-    url.searchParams.set('q', q);
-    url.searchParams.set('country', country);
-    url.searchParams.set('limit', String(limit));
-    url.searchParams.set('offset', String(offset));
-    const upstream = await fetch(url, {
-      headers: { 'X-API-Key': process.env.CLICKWISE_API_KEY, Accept: 'application/json' },
+    const upstream = await fetch('https://pricelists.org/api/agent/v1/search', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: q,
+        limit,
+        currency: 'EUR',
+        locale: 'fr-FR',
+        shipTo: { country },
+        rankings: ['cheapest', 'best']
+      }),
       signal: AbortSignal.timeout(12000)
     });
     let body;
     try { body = await upstream.json(); }
-    catch { return res.status(502).json({ error: 'Le catalogue marchand a renvoyé une réponse illisible.' }); }
-
+    catch { return res.status(502).json({ error: 'Le catalogue public a renvoyé une réponse illisible.' }); }
     if (!upstream.ok) {
-      const status = upstream.status === 429 ? 503 : upstream.status;
-      return res.status(status).json({
-        error: upstream.status === 401 || upstream.status === 403
-          ? 'La clé du catalogue est invalide ou ne possède pas les droits nécessaires.'
-          : upstream.status === 429
-            ? 'Limite de recherches atteinte. Réessayez plus tard.'
-            : 'Le catalogue marchand est momentanément indisponible.'
+      return res.status(upstream.status === 429 ? 503 : 502).json({
+        error: upstream.status === 429
+          ? 'Limite temporaire du catalogue gratuit atteinte. Attendez avant de réessayer.'
+          : 'Le catalogue public est momentanément indisponible.'
       });
     }
-    if (!Array.isArray(body?.products)) return res.status(502).json({ error: 'Format de catalogue inattendu.' });
-
-    const products = body.products.map((p) => {
-      let offerUrl = null;
-      try {
-        const parsed = new URL(String(p.url || ''));
-        if (parsed.protocol === 'https:') offerUrl = parsed.href;
-      } catch {}
-      const price = Number(p.price);
-      const merchant = typeof p.merchant === 'string' ? p.merchant : p.merchant?.name;
+    const rankings = body?.rankings || {};
+    const allOffers = [
+      ...(Array.isArray(rankings.best?.offers) ? rankings.best.offers : []),
+      ...(Array.isArray(rankings.cheapest?.offers) ? rankings.cheapest.offers : [])
+    ];
+    const seen = new Set();
+    const products = allOffers.map((offer) => {
+      const product = offer?.product || {};
+      const merchant = offer?.merchant || {};
+      const pricing = offer?.pricing || {};
+      const links = offer?.links || {};
+      let url = null, image = null;
+      try { const u = new URL(String(links.offerUrl || links.checkoutUrl || '')); if (u.protocol === 'https:') url = u.href; } catch {}
+      try { const u = new URL(String(product.imageUrl || '')); if (u.protocol === 'https:') image = u.href; } catch {}
+      const price = Number(pricing.itemPrice);
+      const currency = String(pricing.currency || '').toUpperCase();
+      const id = String(offer.offerId || product.id || '');
+      if (!id || seen.has(id) || !product.title || !url || !Number.isFinite(price) || price < 0 || currency !== 'EUR') return null;
+      seen.add(id);
       return {
-        id: String(p.id || p.gtin || offerUrl || ''),
-        gtin: p.gtin ? String(p.gtin) : null,
-        title: String(p.title || 'Produit sans nom').slice(0, 200),
-        brand: String(p.brand || '').slice(0, 100),
-        category: String(p.category || 'Divers').slice(0, 80),
+        id,
+        product_id: String(product.id || ''),
+        name: String(product.title).slice(0, 200),
+        brand: '',
+        category: 'Divers',
         price,
-        currency: String(p.currency || ''),
-        image: p.image || p.image_link || null,
-        merchant: String(merchant || 'Marchand partenaire').slice(0, 120),
-        availability: String(p.availability || 'unknown'),
-        updated_at: p.updated_at || null,
-        url: offerUrl,
-        country
+        currency,
+        image,
+        merchant: String(merchant.name || 'Marchand référencé').slice(0, 120),
+        merchant_id: String(merchant.id || ''),
+        merchant_country: String(merchant.country || ''),
+        credibility_score: Number.isFinite(Number(merchant.credibilityScore)) ? Number(merchant.credibilityScore) : null,
+        rating_avg: Number.isFinite(Number(merchant.signals?.ratingAvg)) ? Number(merchant.signals.ratingAvg) : null,
+        rating_count: Number.isFinite(Number(merchant.signals?.ratingCount)) ? Number(merchant.signals.ratingCount) : 0,
+        availability: String(offer.availability?.status || 'unknown'),
+        updated_at: offer.availability?.checkedAt || null,
+        historical_low: Number.isFinite(Number(pricing.historicalLow)) ? Number(pricing.historicalLow) : null,
+        url,
+        country: merchant.country || null
       };
-    }).filter((p) => p.id && Number.isFinite(p.price) && p.price >= 0 && p.currency === 'EUR' && p.url);
-
+    }).filter(Boolean);
     return res.status(200).json({
-      provider: 'clickwise',
+      provider: 'Pricelists.org public API',
       configured: true,
-      country,
+      destination_country: country,
       products,
-      next_offset: body.next_offset ?? null,
-      note: 'Offres issues des programmes marchands accessibles à ce compte, pas de tout Internet.'
+      count: products.length,
+      note: 'Offres issues du catalogue public. Le nombre de vendeurs et de pays dépend de la couverture réelle de la base.'
     });
   } catch (error) {
     return res.status(502).json({
       error: error?.name === 'TimeoutError' || error?.name === 'AbortError'
         ? 'Le catalogue met trop de temps à répondre.'
-        : 'Impossible de joindre le catalogue marchand.'
+        : 'Impossible de joindre le catalogue public.'
     });
   }
 }
