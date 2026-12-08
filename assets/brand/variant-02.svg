@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="metal" x1="20" y1="12" x2="105" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#F2F4F1"/><stop offset=".38" stop-color="#AAB6B5"/><stop offset=".7" stop-color="#53646B"/><stop offset="1" stop-color="#D6DCD6"/></linearGradient><linearGradient id="edge" x1="30" y1="20" x2="98" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#7B9BA0"/><stop offset="1" stop-color="#344F59"/></linearGradient></defs>
+<circle cx="64" cy="64" r="57" fill="#17232B" stroke="#43535A" stroke-width="2"/>
+<circle cx="64" cy="64" r="46" stroke="#829294" stroke-opacity=".42" stroke-width="1.5"/>
+<path d="M64 16 75 52 112 64 75 76 64 112 53 76 16 64 53 52Z" fill="#0F171D" stroke="url(#edge)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64 25 72 56 103 64 72 72 64 103 56 72 25 64 56 56Z" fill="url(#metal)" stroke="#E8ECE7" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M64 25 64 64 25 64 56 56Z" fill="#F5F6F1" fill-opacity=".72"/>
+<path d="M64 64 103 64 72 72 64 103Z" fill="#3E5962" fill-opacity=".68"/>
+<circle cx="64" cy="64" r="5" fill="#17232B" stroke="#DDE4DE" stroke-width="1.5"/>
+</svg>
